@@ -1,0 +1,129 @@
+@import "tailwindcss";
+
+/* Paper & ink: a sister palette to mandeepdang.com's night sky. */
+@theme {
+  --color-paper: #f5efe4;
+  --color-paper-deep: #ede4d3;
+  --color-card: #fbf7f0;
+  --color-ink: #221b26;
+  --color-ink-soft: #5b5160;
+  --color-ink-faint: #8a7f8c;
+  --color-line: rgb(34 27 38 / 0.12);
+  --color-rose: #b0435a;
+  --color-rose-soft: #f1d9dc;
+  --color-sage: #5e7a63;
+  --color-mustard: #d9a441;
+  --color-plum: #6b4e71;
+
+  --font-serif: var(--font-instrument), Georgia, serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+  @media (prefers-reduced-motion: reduce) {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background: var(--color-rose-soft);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-rose);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Faint ruled-paper texture behind the hero. */
+.ruled {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 31px,
+    rgb(34 27 38 / 0.05) 31px 32px
+  );
+}
+
+/* Small uppercase monospace labels, like the eyebrows on mandeepdang.com. */
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+/* Table-of-contents dot leaders. */
+.leader {
+  flex: 1;
+  border-bottom: 1.5px dotted rgb(34 27 38 / 0.3);
+  translate: 0 -0.3em;
+  margin-inline: 0.5rem;
+}
+
+/* Scroll reveal: content is visible by default; browsers that support
+   scroll-driven animations (and users who are fine with motion) get a fade-up. */
+@keyframes reveal {
+  from {
+    opacity: 0;
+    translate: 0 28px;
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+
+/* Hero cat: the tail swishes twice on load and again on hover, then rests. */
+@keyframes swish {
+  0%, 100% { rotate: 0deg; }
+  30% { rotate: 9deg; }
+  65% { rotate: -5deg; }
+}
+@keyframes zzz {
+  from { opacity: 0; translate: -6px 8px; }
+  to { opacity: 1; translate: 0 0; }
+}
+.cat-tail {
+  transform-box: view-box;
+  transform-origin: 326px 98px;
+}
+.cat-z {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cat-tail {
+    animation: swish 1.6s ease-in-out 0.6s 2;
+  }
+  .shelf:hover .cat-tail {
+    animation: swish 1.6s ease-in-out 1;
+  }
+  .cat-z {
+    animation: zzz 0.9s ease-out both;
+  }
+  .cat-z:nth-of-type(2) { animation-delay: 0.5s; }
+  .cat-z:nth-of-type(3) { animation-delay: 1s; }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: white;
+  }
+}
