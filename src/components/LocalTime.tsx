@@ -21,5 +21,5 @@ export function LocalTime({ timeZone }: { timeZone: string }) {
   }, [timeZone]);
 
   if (!now) return null;
-  return <span> · {now} local</span>;
+  return <span> · {now}</span>;
 }
