@@ -8,6 +8,9 @@ export const profile = {
   location: "Melbourne, VIC — Australia",
   timezone: "Australia/Melbourne",
   email: "lavanyathakre0218@gmail.com",
+  // Web3Forms access key for the contact form (get one free at web3forms.com
+  // with the email above). It is meant to be public, so it is safe here.
+  contactFormKey: "2eeb51e4-3df2-425b-a7ea-e16e7bd56e66",
   linkedin: "https://www.linkedin.com/in/lavanya-thakre/",
   status: "Open to health data roles",
   intro:

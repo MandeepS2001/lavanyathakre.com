@@ -4,9 +4,13 @@ import { useState, type FormEvent } from "react";
 import { profile } from "@/content/site";
 import { WalkingCat } from "./WalkingCat";
 
-// Messages go to Lavanya's inbox through FormSubmit (no backend needed).
-// The very first message sends her a one-time "activate this form" email.
-const ENDPOINT = `https://formsubmit.co/ajax/${profile.email}`;
+// Messages go to Lavanya's inbox through Web3Forms (no backend needed) once
+// profile.contactFormKey is set. Until then the form falls back to FormSubmit,
+// which only delivers after its one-time "Activate Form" email is clicked.
+const USE_WEB3FORMS = profile.contactFormKey !== "";
+const ENDPOINT = USE_WEB3FORMS
+  ? "https://api.web3forms.com/submit"
+  : `https://formsubmit.co/ajax/${profile.email}`;
 
 const TOPICS = ["Job opportunity", "Project or freelance", "Collaboration", "A book or cat rec", "Just saying hi"];
 
@@ -39,28 +43,32 @@ export function ContactForm() {
     setSlow(false);
     const slowTimer = setTimeout(() => setSlow(true), 5000);
     const controller = new AbortController();
-    const giveUp = setTimeout(() => controller.abort(), 90000);
+    const giveUp = setTimeout(() => controller.abort(), USE_WEB3FORMS ? 30000 : 90000);
     try {
+      const email = String(data.get("email") ?? "");
       // Sent as a plain form post (not JSON) so the browser skips the extra
-      // CORS preflight round trip, which FormSubmit can be very slow to answer.
+      // CORS preflight round trip.
+      const fields: Record<string, string> = USE_WEB3FORMS
+        ? {
+            access_key: profile.contactFormKey,
+            subject,
+            from_name: "Lavanya's portfolio",
+            name,
+            email,
+            topic,
+            message,
+          }
+        : { name, email, topic, message, _subject: subject, _template: "table", _captcha: "false" };
       const res = await fetch(ENDPOINT, {
         method: "POST",
         headers: { Accept: "application/json" },
-        body: new URLSearchParams({
-          name,
-          email: String(data.get("email") ?? ""),
-          topic,
-          message,
-          _subject: subject,
-          _template: "table",
-          _captcha: "false",
-        }),
+        body: new URLSearchParams(fields),
         signal: controller.signal,
       });
       const json = (await res.json().catch(() => ({}))) as { success?: string | boolean; message?: string };
       // Until Lavanya clicks FormSubmit's one-time "Activate Form" email, every
       // send comes back with success "false" and a message about activation.
-      if (/activat/i.test(json.message ?? "")) {
+      if (!USE_WEB3FORMS && /activat/i.test(json.message ?? "")) {
         setStatus("inactive");
         return;
       }
