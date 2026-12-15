@@ -20,25 +20,42 @@ export function ContactForm() {
   const [status, setStatus] = useState<Status>("idle");
   const [walking, setWalking] = useState(true);
 
+  const [slow, setSlow] = useState(false);
+  const [mailto, setMailto] = useState(`mailto:${profile.email}`);
+
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
     const data = new FormData(form);
     if (data.get("_honey")) return; // bots fill the hidden field
+    const name = String(data.get("name") ?? "");
+    const message = String(data.get("message") ?? "");
+    const subject = `Portfolio: ${topic} from ${name}`;
+    // If the relay fails, offer the same message pre-filled in their own email app.
+    setMailto(
+      `mailto:${profile.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`,
+    );
     setStatus("sending");
+    setSlow(false);
+    const slowTimer = setTimeout(() => setSlow(true), 5000);
+    const controller = new AbortController();
+    const giveUp = setTimeout(() => controller.abort(), 45000);
     try {
+      // Sent as a plain form post (not JSON) so the browser skips the extra
+      // CORS preflight round trip, which FormSubmit can be very slow to answer.
       const res = await fetch(ENDPOINT, {
         method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({
-          name: data.get("name"),
-          email: data.get("email"),
+        headers: { Accept: "application/json" },
+        body: new URLSearchParams({
+          name,
+          email: String(data.get("email") ?? ""),
           topic,
-          message: data.get("message"),
-          _subject: `Portfolio: ${topic} from ${data.get("name")}`,
+          message,
+          _subject: subject,
           _template: "table",
           _captcha: "false",
         }),
+        signal: controller.signal,
       });
       const json = (await res.json().catch(() => ({}))) as { success?: string | boolean };
       if (!res.ok || String(json.success) === "false") throw new Error("send failed");
@@ -47,6 +64,10 @@ export function ContactForm() {
       setStatus("sent");
     } catch {
       setStatus("error");
+    } finally {
+      clearTimeout(slowTimer);
+      clearTimeout(giveUp);
+      setSlow(false);
     }
   }
 
@@ -128,7 +149,7 @@ export function ContactForm() {
           disabled={status === "sending"}
           className="rounded-full bg-ink px-6 py-3 text-sm text-paper transition-colors hover:bg-rose disabled:opacity-60"
         >
-          {status === "sending" ? "Sending…" : "Send message →"}
+          {status === "sending" ? (slow ? "Still sending…" : "Sending…") : "Send message →"}
         </button>
         <p className="text-sm text-ink-soft">
           or email{" "}
@@ -137,9 +158,19 @@ export function ContactForm() {
           </a>
         </p>
       </div>
-      <p aria-live="polite" className="text-sm text-rose">
-        {status === "error" &&
-          "Hmm, that didn't send. Mind trying again, or emailing me directly at the address above?"}
+      <p aria-live="polite" className="min-h-5 text-sm">
+        {status === "sending" && slow && (
+          <span className="text-ink-soft">The mail service is a little slow today. Hang tight, the cat&rsquo;s walking it over.</span>
+        )}
+        {status === "error" && (
+          <span className="text-rose">
+            Hmm, that didn&rsquo;t go through. Your message is still here:{" "}
+            <a href={mailto} className="font-medium underline underline-offset-4">
+              send it from your email app instead
+            </a>{" "}
+            or try again.
+          </span>
+        )}
       </p>
     </form>
   );
