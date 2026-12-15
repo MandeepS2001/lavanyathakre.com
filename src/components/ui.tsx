@@ -36,7 +36,7 @@ export function Nav() {
   return (
     <header className="no-print sticky top-0 z-40 border-b border-line/0 bg-paper/80 backdrop-blur-md">
       <nav aria-label="Main" className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-        <Link href="/" className="font-serif text-xl tracking-tight">
+        <Link href="/" className="font-serif text-[1.6rem] leading-none tracking-tight md:text-[2.1rem]">
           {profile.firstName} <em className="text-rose">{profile.lastName}</em>
         </Link>
         <ul className="flex items-center gap-5 md:gap-7">
