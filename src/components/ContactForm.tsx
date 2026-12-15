@@ -10,7 +10,7 @@ const ENDPOINT = `https://formsubmit.co/ajax/${profile.email}`;
 
 const TOPICS = ["Job opportunity", "Project or freelance", "Collaboration", "A book or cat rec", "Just saying hi"];
 
-type Status = "idle" | "sending" | "sent" | "error";
+type Status = "idle" | "sending" | "sent" | "error" | "inactive";
 
 const field =
   "mt-2 w-full rounded-xl border border-ink/15 bg-card px-4 py-3 text-ink placeholder:text-ink-faint focus:border-rose focus:outline-none focus-visible:outline-none focus:ring-2 focus:ring-rose/25";
@@ -57,7 +57,13 @@ export function ContactForm() {
         }),
         signal: controller.signal,
       });
-      const json = (await res.json().catch(() => ({}))) as { success?: string | boolean };
+      const json = (await res.json().catch(() => ({}))) as { success?: string | boolean; message?: string };
+      // Until Lavanya clicks FormSubmit's one-time "Activate Form" email, every
+      // send comes back with success "false" and a message about activation.
+      if (/activat/i.test(json.message ?? "")) {
+        setStatus("inactive");
+        return;
+      }
       if (!res.ok || String(json.success) === "false") throw new Error("send failed");
       form.reset();
       setWalking(true);
@@ -161,6 +167,15 @@ export function ContactForm() {
       <p aria-live="polite" className="min-h-5 text-sm">
         {status === "sending" && slow && (
           <span className="text-ink-soft">The mail service is a little slow today. Hang tight, the cat&rsquo;s walking it over.</span>
+        )}
+        {status === "inactive" && (
+          <span className="text-rose">
+            The inbox isn&rsquo;t switched on just yet, so this one didn&rsquo;t land. Please{" "}
+            <a href={mailto} className="font-medium underline underline-offset-4">
+              send it from your email app
+            </a>{" "}
+            for now.
+          </span>
         )}
         {status === "error" && (
           <span className="text-rose">
