@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Bookshelf } from "@/components/Bookshelf";
+import { ContactForm } from "@/components/ContactForm";
 import { Footer } from "@/components/Footer";
 import { PeekCat } from "@/components/PeekCat";
 import { ProjectArt } from "@/components/ProjectArt";
@@ -160,6 +161,26 @@ function Story() {
   );
 }
 
+// A cat that pops up over the bottom edge of a project illustration on hover.
+function PeekingCat({ left }: { left: string }) {
+  return (
+    <svg aria-hidden viewBox="0 0 80 56" className="peeker absolute bottom-0 w-[18%] max-w-24" style={{ left }}>
+      <polygon points="14,30 18,4 34,22" fill="#221b26" />
+      <polygon points="46,22 62,4 66,30" fill="#221b26" />
+      <polygon points="20,24 21,12 29,21" fill="#f1d9dc" />
+      <polygon points="51,21 59,12 60,24" fill="#f1d9dc" />
+      <ellipse cx="40" cy="42" rx="28" ry="24" fill="#221b26" />
+      <ellipse cx="30" cy="38" rx="4" ry="5" fill="#d9a441" />
+      <ellipse cx="50" cy="38" rx="4" ry="5" fill="#d9a441" />
+      <ellipse cx="30" cy="38" rx="1.4" ry="4" fill="#221b26" />
+      <ellipse cx="50" cy="38" rx="1.4" ry="4" fill="#221b26" />
+      <polygon points="37,46 43,46 40,49" fill="#b0435a" />
+      <ellipse cx="18" cy="54" rx="9" ry="6" fill="#221b26" />
+      <ellipse cx="62" cy="54" rx="9" ry="6" fill="#221b26" />
+    </svg>
+  );
+}
+
 function RailPaw({ faint = false }: { faint?: boolean }) {
   return (
     <svg
@@ -237,11 +258,12 @@ function Projects() {
         />
         <ul className="grid gap-8 md:grid-cols-2">
           {projects.map((p, i) => (
-            <li key={p.id} className={`reveal flex flex-col ${i === 0 ? "md:col-span-2 md:flex-row md:gap-10" : ""}`}>
+            <li key={p.id} className={`group reveal flex flex-col ${i === 0 ? "md:col-span-2 md:flex-row md:gap-10" : ""}`}>
               <div
-                className={`overflow-hidden rounded-2xl border border-line ${i === 0 ? "md:w-1/2" : ""} aspect-[16/9]`}
+                className={`relative overflow-hidden rounded-2xl border border-line ${i === 0 ? "md:w-1/2" : ""} aspect-[16/9]`}
               >
                 <ProjectArt kind={p.art} />
+                <PeekingCat left={["14%", "68%", "40%"][i % 3]} />
               </div>
               <div className={`mt-6 flex gap-4 ${i === 0 ? "md:mt-0 md:w-1/2 md:self-center" : ""}`}>
                 <span className="mt-2 font-mono text-xs text-ink-faint">0{i + 1}</span>
@@ -388,51 +410,65 @@ function OffTheClock() {
 function Contact() {
   return (
     <section id="contact" className="border-t border-line bg-ink text-paper">
-      <div className="mx-auto grid max-w-6xl gap-12 px-6 py-24 md:grid-cols-[1.3fr_1fr]">
-        <div className="reveal">
+      <div className="mx-auto grid max-w-6xl gap-12 px-6 py-24 lg:grid-cols-[1fr_1.2fr] lg:gap-16">
+        <div className="reveal flex flex-col">
           <p className="eyebrow mb-3 text-mustard">Contact</p>
           <h2 className="font-serif text-6xl leading-[0.95] tracking-tight md:text-7xl">
             Let&rsquo;s talk <em className="text-rose-soft">data.</em>
           </h2>
           <p className="mt-6 max-w-md text-lg leading-relaxed text-paper/75">
-            A role, a project, a question about something here, or a book recommendation. My inbox is open.
+            A role, a project, a question about something here, or a book recommendation. Send a note and it lands
+            straight in my inbox.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <a
-              href={`mailto:${profile.email}`}
-              className="rounded-full bg-paper px-5 py-3 text-sm text-ink transition-colors hover:bg-rose-soft"
-            >
-              Email me →
-            </a>
-            <a
-              href={profile.linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-full border border-paper/30 px-5 py-3 text-sm transition-colors hover:border-paper"
-            >
-              LinkedIn ↗
-            </a>
-          </div>
+          <dl className="mt-10 grid gap-6 font-mono text-sm sm:grid-cols-2 lg:grid-cols-1">
+            <div>
+              <dt className="eyebrow text-paper/50">Based in</dt>
+              <dd className="mt-1">{profile.location}</dd>
+            </div>
+            <div>
+              <dt className="eyebrow text-paper/50">Looking for</dt>
+              <dd className="mt-1">Health data, clinical systems & BI analyst roles</dd>
+            </div>
+            <div>
+              <dt className="eyebrow text-paper/50">Elsewhere</dt>
+              <dd className="mt-1">
+                <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="underline decoration-paper/30 underline-offset-4 hover:decoration-paper">
+                  LinkedIn ↗
+                </a>
+              </dd>
+            </div>
+          </dl>
+          <MailboxCat />
         </div>
-        <dl className="reveal space-y-6 self-end font-mono text-sm">
-          <div>
-            <dt className="eyebrow text-paper/50">Based in</dt>
-            <dd className="mt-1">{profile.location}</dd>
-          </div>
-          <div>
-            <dt className="eyebrow text-paper/50">Email</dt>
-            <dd className="mt-1 break-all">
-              <a href={`mailto:${profile.email}`} className="underline decoration-paper/30 underline-offset-4 hover:decoration-paper">
-                {profile.email}
-              </a>
-            </dd>
-          </div>
-          <div>
-            <dt className="eyebrow text-paper/50">Looking for</dt>
-            <dd className="mt-1">Health data, clinical systems & BI analyst roles</dd>
-          </div>
-        </dl>
+        <div className="reveal rounded-3xl bg-paper p-6 text-ink shadow-[0_30px_80px_-40px_rgb(0_0_0/0.6)] md:p-9">
+          <ContactForm />
+        </div>
       </div>
     </section>
+  );
+}
+
+// A cat sitting in an open mailbox, waiting for your message.
+function MailboxCat() {
+  return (
+    <svg aria-hidden viewBox="0 0 220 150" className="mt-auto hidden w-52 pt-10 lg:block">
+      <rect x="96" y="92" width="10" height="58" fill="#5b5160" />
+      <path d="M40 60 a34 34 0 0 1 68 0 v40 h-68 z" fill="#b0435a" />
+      <path d="M108 60 a34 34 0 0 1 68 0 v40 h-68 z" fill="#8e3a4e" />
+      <rect x="40" y="96" width="136" height="6" fill="#8e3a4e" />
+      <line x1="150" y1="40" x2="150" y2="10" stroke="#f5efe4" strokeWidth="3" />
+      <path d="M150 10 h22 v12 h-22 z" fill="#d9a441" />
+      <polygon points="58,40 62,16 76,32" fill="#f5efe4" />
+      <polygon points="84,32 98,16 102,40" fill="#f5efe4" />
+      <ellipse cx="80" cy="50" rx="24" ry="20" fill="#f5efe4" />
+      <ellipse cx="72" cy="48" rx="3.5" ry="4.2" fill="#d9a441" />
+      <ellipse cx="88" cy="48" rx="3.5" ry="4.2" fill="#d9a441" />
+      <ellipse cx="72" cy="48" rx="1.2" ry="3.4" fill="#221b26" />
+      <ellipse cx="88" cy="48" rx="1.2" ry="3.4" fill="#221b26" />
+      <polygon points="77.5,55 82.5,55 80,58" fill="#b0435a" />
+      <ellipse cx="64" cy="66" rx="8" ry="5" fill="#f5efe4" />
+      <ellipse cx="96" cy="66" rx="8" ry="5" fill="#f5efe4" />
+      <rect x="40" y="66" width="68" height="34" fill="#b0435a" />
+    </svg>
   );
 }

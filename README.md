@@ -21,6 +21,14 @@ both update.
 - `/resume`: a clean résumé built from the same content, with a **Save as PDF** button
   (print styles hide the site chrome).
 
+## Contact form
+
+The form on the home page posts to [FormSubmit](https://formsubmit.co), which emails each
+message to `lavanyathakre0218@gmail.com` (the `email` in `src/content/site.ts`). No backend or
+API key needed. **The very first message triggers a one-time "activate your form" email to
+that inbox: click the link in it, and every message after that is delivered.** A hidden
+honeypot field keeps most bots out.
+
 ## Run locally
 
 ```bash
