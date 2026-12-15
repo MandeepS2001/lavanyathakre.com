@@ -26,6 +26,11 @@ const books: Book[] = [
 // The dashed "trend line" through the tops of the spines.
 const trend = books.map((b) => [b.x + b.w / 2, SHELF_Y - b.h - 8]);
 
+// Kept outside the component: only ever called from event handlers.
+const rand = (min: number, max: number) => min + Math.random() * (max - min);
+
+const PURRS = ["purrrr…", "mrrp!", "more pets pls", "*slow blink*", "ok one more", "*headbutt*"];
+
 const EYE_L = { x: 217, y: 81 };
 const EYE_R = { x: 235, y: 81 };
 
@@ -34,6 +39,40 @@ export function Bookshelf() {
   const sleepTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [awake, setAwake] = useState(false);
   const [look, setLook] = useState({ x: 0, y: 0 });
+  const [pets, setPets] = useState(0);
+  const [hearts, setHearts] = useState<{ id: number; left: number; drift: number }[]>([]);
+  const [line, setLine] = useState<string | null>(null);
+  const [petted, setPetted] = useState(false);
+  const lineTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const heartId = useRef(0);
+
+  useEffect(() => {
+    const saved = Number(window.localStorage.getItem("cat-pets") ?? 0);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- read once from storage after mount
+    if (saved > 0) setPets(saved);
+  }, []);
+
+  const pet = () => {
+    wake(4000);
+    setPets((n) => {
+      const next = n + 1;
+      window.localStorage.setItem("cat-pets", String(next));
+      return next;
+    });
+    heartId.current += 2;
+    const id = heartId.current;
+    setHearts((h) => [
+      ...h.slice(-6),
+      { id, left: rand(40, 50), drift: rand(-20, 20) },
+      { id: id + 1, left: rand(46, 56), drift: rand(-20, 20) },
+    ]);
+    setLine(PURRS[Math.floor(rand(0, PURRS.length))]);
+    clearTimeout(lineTimer.current);
+    lineTimer.current = setTimeout(() => setLine(null), 2200);
+    setPetted(false);
+    requestAnimationFrame(() => setPetted(true));
+    setTimeout(() => setPetted(false), 500);
+  };
 
   const wake = (ms: number) => {
     setAwake(true);
@@ -43,7 +82,7 @@ export function Bookshelf() {
 
   useEffect(() => {
     const onMove = (e: PointerEvent) => {
-      if (e.pointerType !== "mouse" || !svgRef.current) return;
+      if (!svgRef.current) return;
       const r = svgRef.current.getBoundingClientRect();
       const scale = r.width / 520;
       const cx = r.left + 226 * scale;
@@ -59,11 +98,14 @@ export function Bookshelf() {
     return () => {
       window.removeEventListener("pointermove", onMove);
       clearTimeout(sleepTimer.current);
+      clearTimeout(lineTimer.current);
     };
   }, []);
 
   return (
-    <figure className={`shelf relative mx-auto w-full max-w-[520px] ${awake ? "is-awake" : ""}`} onClick={() => wake(3500)}>
+    <figure
+      className={`shelf relative mx-auto w-full max-w-[520px] ${awake ? "is-awake" : ""} ${petted ? "is-petted" : ""}`}
+    >
       <svg
         ref={svgRef}
         viewBox="0 -24 520 444"
@@ -131,7 +173,7 @@ export function Bookshelf() {
         ))}
 
         {/* the cat */}
-        <g>
+        <g className="cat-squish">
           <path
             className="cat-tail"
             d="M318 96 C 350 102, 348 140, 340 168 C 334 190, 344 206, 358 198"
@@ -183,8 +225,37 @@ export function Bookshelf() {
         <rect x="64" y={SHELF_Y + 12} width="10" height="20" fill="#3a2e35" />
         <rect x="446" y={SHELF_Y + 12} width="10" height="20" fill="#3a2e35" />
       </svg>
+      {/* invisible button over the cat so it can be petted by mouse, touch or keyboard */}
+      <button
+        type="button"
+        onClick={pet}
+        aria-label="Pet the cat"
+        className="absolute top-[11%] left-[37%] h-[30%] w-[36%] rounded-full"
+      />
+      {hearts.map((h) => (
+        <span
+          key={h.id}
+          aria-hidden
+          className="heart"
+          style={{ left: `${h.left}%`, top: "8%", ["--drift" as string]: `${h.drift}px` }}
+          onAnimationEnd={() => setHearts((all) => all.filter((x) => x.id !== h.id))}
+        >
+          ♥
+        </span>
+      ))}
+      {line && (
+        <p
+          role="status"
+          className="speech absolute top-[-4%] left-[8%] rounded-2xl rounded-br-sm border border-line bg-card px-3 py-1.5 font-mono text-xs text-ink shadow-sm"
+        >
+          {line}
+        </p>
+      )}
       <figcaption className="mt-3 text-center font-mono text-[0.7rem] tracking-wide text-ink-faint">
         Fig. 1: Books on the shelf, sorted by nothing in particular. Cat not to scale.
+        <span className="mt-1 block text-rose">
+          {pets > 0 ? `Pets given: ${pets} ♥` : "(Go on, pet the cat.)"}
+        </span>
       </figcaption>
     </figure>
   );

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Instrument_Serif, Inter, JetBrains_Mono } from "next/font/google";
+import { PawTrail } from "@/components/PawTrail";
 import "./globals.css";
 
 const instrument = Instrument_Serif({
@@ -44,7 +45,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en-AU"
       className={`${instrument.variable} ${inter.variable} ${jetbrains.variable} antialiased`}
     >
-      <body className="min-h-screen">{children}</body>
+      <body className="min-h-screen">
+        {children}
+        <PawTrail />
+      </body>
     </html>
   );
 }

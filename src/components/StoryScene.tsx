@@ -132,6 +132,16 @@ export function StoryScene({ active, animated = true }: { active: number; animat
   const [facing, setFacing] = useState(1);
   const [walking, setWalking] = useState(false);
   const [trail, setTrail] = useState<Trail | null>(null);
+  const [hopping, setHopping] = useState(false);
+
+  const hopTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const hop = () => {
+    setHopping(false);
+    requestAnimationFrame(() => setHopping(true));
+    clearTimeout(hopTimer.current);
+    hopTimer.current = setTimeout(() => setHopping(false), 1100);
+  };
+  useEffect(() => () => clearTimeout(hopTimer.current), []);
 
   useEffect(() => {
     if (!animated) return;
@@ -160,7 +170,7 @@ export function StoryScene({ active, animated = true }: { active: number; animat
       viewBox="0 0 560 470"
       role="img"
       aria-label={`Illustration for ${sceneLabels[stop.scene]}: a black cat in a little storybook scene.`}
-      className={`h-auto w-full ${walking ? "is-walking" : ""}`}
+      className={`h-auto w-full ${walking ? "is-walking" : ""} ${hopping ? "is-hopping" : ""}`}
     >
       <rect width="560" height="470" rx="22" fill="#fbf7f0" />
       <rect y={FLOOR_Y + 12} width="560" height={470 - FLOOR_Y - 12} fill="#ede4d3" />
@@ -193,9 +203,20 @@ export function StoryScene({ active, animated = true }: { active: number; animat
       )}
 
       <g className="cat-travel" style={{ transform: `translate(${stop.x}px, ${CAT_Y}px)` }}>
-        <g style={{ transform: facing < 0 ? "translateX(96px) scaleX(-1)" : undefined }}>
-          <WalkingCat />
+        <g className="cat-hop is-clickable" onClick={hop}>
+          <rect x="-6" y="-6" width="110" height="84" fill="transparent" />
+          <g style={{ transform: facing < 0 ? "translateX(96px) scaleX(-1)" : undefined }}>
+            <WalkingCat />
+          </g>
         </g>
+        {hopping && (
+          <g className="speech" aria-hidden>
+            <rect x={facing < 0 ? -64 : 74} y="-44" width="62" height="26" rx="13" fill={PAPER} stroke={INK} strokeWidth="1.5" />
+            <text x={facing < 0 ? -33 : 105} y="-26" textAnchor="middle" fontFamily="var(--font-jetbrains), monospace" fontSize="13" fill={INK}>
+              mrrp!
+            </text>
+          </g>
+        )}
         {"wonder" in stop && stop.wonder && (
           <g className="scene-layer">
             <circle cx="70" cy="-8" r="4" fill={PAPER} stroke={INK} strokeWidth="2" />

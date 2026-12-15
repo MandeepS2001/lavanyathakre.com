@@ -34,6 +34,122 @@ body {
   font-family: var(--font-sans);
 }
 
+/* Cat cursor (mouse users only): a cat head, and a paw over anything clickable.
+   The plain url() line is the fallback for browsers without image-set cursors. */
+@media (pointer: fine) {
+  html {
+    cursor: url("/cursors/cat.png") 3 3, auto;
+    cursor: image-set(url("/cursors/cat.png") 1x, url("/cursors/cat@2x.png") 2x) 3 3, auto;
+  }
+  a,
+  button,
+  label:has(input[type="radio"]),
+  [role="button"],
+  .is-clickable {
+    cursor: url("/cursors/paw.png") 16 4, pointer;
+    cursor: image-set(url("/cursors/paw.png") 1x, url("/cursors/paw@2x.png") 2x) 16 4, pointer;
+  }
+  input,
+  textarea {
+    cursor: text;
+  }
+}
+
+/* Paw prints the cursor leaves behind. */
+@keyframes trail-fade {
+  from { opacity: 0.4; }
+  to { opacity: 0; scale: 0.7; }
+}
+.paw-trail {
+  position: fixed;
+  z-index: 60;
+  pointer-events: none;
+  width: 12px;
+  height: 12px;
+  fill: var(--color-rose);
+  animation: trail-fade 1s ease-out forwards;
+}
+
+/* Little interaction animations for the cats. */
+@keyframes heart-up {
+  0% { opacity: 0; translate: 0 6px; scale: 0.6; }
+  20% { opacity: 1; scale: 1; }
+  100% { opacity: 0; translate: var(--drift, 0px) -60px; scale: 1.1; }
+}
+@keyframes squish {
+  40% { scale: 1.06 0.9; }
+  70% { scale: 0.98 1.04; }
+}
+@keyframes hop {
+  40% { translate: 0 -26px; }
+  70% { translate: 0 0; }
+  85% { translate: 0 -6px; }
+}
+@keyframes pop-in {
+  from { opacity: 0; scale: 0.8; }
+}
+.heart {
+  position: absolute;
+  pointer-events: none;
+  color: var(--color-rose);
+  font-size: 1.4rem;
+  animation: heart-up 1.3s ease-out forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .heart {
+    animation: trail-fade 1.2s ease-out forwards;
+  }
+}
+.speech {
+  animation: pop-in 0.2s ease-out;
+}
+.cat-squish {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.cat-hop {
+  transform-box: fill-box;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .is-petted .cat-squish {
+    animation: squish 0.45s ease-in-out;
+  }
+  .is-hopping .cat-hop {
+    animation: hop 0.6s ease-out;
+  }
+}
+
+/* Cats peeking over the project illustrations on hover. */
+.peeker {
+  transition: translate 0.35s cubic-bezier(0.3, 1.4, 0.5, 1);
+  translate: 0 100%;
+}
+.group:hover .peeker,
+.group:focus-within .peeker {
+  translate: 0 18%;
+}
+@media (hover: none) {
+  .peeker {
+    translate: 0 18%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .peeker {
+    transition: none;
+  }
+}
+
+/* Contact success: the cat carries the letter across. */
+@keyframes deliver {
+  from { translate: -120px 0; }
+  to { translate: 0 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .deliver {
+    animation: deliver 2.2s cubic-bezier(0.3, 0, 0.3, 1) both;
+  }
+}
+
 ::selection {
   background: var(--color-rose-soft);
   color: var(--color-ink);
@@ -161,8 +277,12 @@ body {
   transform-origin: 362px 222px;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .nook:hover .nook-tail {
+  .nook:hover .nook-tail,
+  .nook.is-awake .nook-tail {
     animation: swish 1.4s ease-in-out 1;
+  }
+  .nook-head {
+    transition: translate 0.3s ease-out;
   }
 }
 

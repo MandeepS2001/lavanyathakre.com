@@ -18,10 +18,26 @@ export function PeekCat() {
   const [line, setLine] = useState<number | null>(null);
 
   useEffect(() => {
-    const onScroll = () => setVisible(window.scrollY > 500);
+    // Show after the hero, but duck out of the way while the contact form is on screen.
+    let scrolled = false;
+    let contactInView = false;
+    const update = () => setVisible(scrolled && !contactInView);
+    const onScroll = () => {
+      scrolled = window.scrollY > 500;
+      update();
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    const contact = document.getElementById("contact");
+    const io = new IntersectionObserver(([e]) => {
+      contactInView = e.isIntersecting;
+      update();
+    });
+    if (contact) io.observe(contact);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      io.disconnect();
+    };
   }, []);
 
   const speak = () => setLine((l) => (l === null ? 0 : (l + 1) % lines.length));
