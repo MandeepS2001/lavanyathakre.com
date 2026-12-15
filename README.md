@@ -17,7 +17,8 @@ both update.
 
 - `/`: hero (bookshelf-chart with a cat that wakes and watches the cursor), story chapters
   with a sticky storybook scene the cat walks through as you scroll, work, projects,
-  toolkit, a reading-nook "off the clock" section, contact.
+  toolkit, a reading-nook "off the clock" section and a link to the contact page.
+- `/contact`: the contact page with the message form.
 - `/resume`: a clean résumé built from the same content, with a **Save as PDF** button
   (print styles hide the site chrome).
 

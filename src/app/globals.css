@@ -38,16 +38,16 @@ body {
    The plain url() line is the fallback for browsers without image-set cursors. */
 @media (pointer: fine) {
   html {
-    cursor: url("/cursors/cat.png") 3 3, auto;
-    cursor: image-set(url("/cursors/cat.png") 1x, url("/cursors/cat@2x.png") 2x) 3 3, auto;
+    cursor: url("/cursors/cat.png") 16 18, auto;
+    cursor: image-set(url("/cursors/cat.png") 1x, url("/cursors/cat@2x.png") 2x) 16 18, auto;
   }
   a,
   button,
   label:has(input[type="radio"]),
   [role="button"],
   .is-clickable {
-    cursor: url("/cursors/paw.png") 16 4, pointer;
-    cursor: image-set(url("/cursors/paw.png") 1x, url("/cursors/paw@2x.png") 2x) 16 4, pointer;
+    cursor: url("/cursors/paw.png") 16 16, pointer;
+    cursor: image-set(url("/cursors/paw.png") 1x, url("/cursors/paw@2x.png") 2x) 16 16, pointer;
   }
   input,
   textarea {

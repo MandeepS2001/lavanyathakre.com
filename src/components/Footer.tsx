@@ -2,7 +2,7 @@ import Link from "next/link";
 import { profile } from "@/content/site";
 import { LocalTime } from "./LocalTime";
 
-// One quiet line: the contact section above already carries the details.
+// One quiet line: the /contact page carries the details.
 export function Footer() {
   return (
     <footer className="no-print border-t border-paper/10 bg-ink text-paper/50">

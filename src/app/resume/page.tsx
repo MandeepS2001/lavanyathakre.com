@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Footer } from "@/components/Footer";
 import { PrintButton } from "@/components/PrintButton";
-import { Nav } from "@/components/ui";
+import { Nav } from "@/components/Nav";
 import { certifications, education, experience, profile, projects, toolkit } from "@/content/site";
 
 export const metadata: Metadata = {
