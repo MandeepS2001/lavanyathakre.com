@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { profile } from "@/content/site";
 import { WalkingCat } from "./WalkingCat";
 
@@ -14,7 +14,31 @@ const ENDPOINT = USE_WEB3FORMS
 
 const TOPICS = ["Job opportunity", "Project or freelance", "Collaboration", "A book or cat rec", "Just saying hi"];
 
-type Status = "idle" | "sending" | "sent" | "error" | "inactive";
+type Status = "idle" | "sending" | "sent" | "error" | "inactive" | "limited";
+
+const NAME_MAX = 100;
+const EMAIL_MAX = 254;
+const MESSAGE_MAX = 5000;
+// Gentle flood control: at most this many sends per browser per hour.
+const SENDS_PER_HOUR = 3;
+const SENT_LOG = "contact-sent-at";
+
+// Strip line breaks and other control characters (no header tricks in the subject).
+const clean = (v: FormDataEntryValue | null, max: number) =>
+  String(v ?? "")
+    .replace(/[\u0000-\u001f\u007f]+/g, " ")
+    .trim()
+    .slice(0, max);
+
+function recentSends(): number[] {
+  try {
+    const hourAgo = Date.now() - 3600_000;
+    const log = JSON.parse(window.localStorage.getItem(SENT_LOG) ?? "[]");
+    return Array.isArray(log) ? log.filter((t): t is number => typeof t === "number" && t > hourAgo) : [];
+  } catch {
+    return [];
+  }
+}
 
 const field =
   "mt-2 w-full rounded-xl border border-ink/15 bg-card px-4 py-3 text-ink placeholder:text-ink-faint focus:border-rose focus:outline-none focus-visible:outline-none focus:ring-2 focus:ring-rose/25";
@@ -26,14 +50,25 @@ export function ContactForm() {
 
   const [slow, setSlow] = useState(false);
   const [mailto, setMailto] = useState(`mailto:${profile.email}`);
+  // Bots tend to submit the instant the page loads; people take a few seconds.
+  const shownAt = useRef(0);
+  useEffect(() => {
+    shownAt.current = Date.now();
+  }, []);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
     const data = new FormData(form);
-    if (data.get("_honey")) return; // bots fill the hidden field
-    const name = String(data.get("name") ?? "");
-    const message = String(data.get("message") ?? "");
+    if (data.get("botcheck")) return; // bots fill the hidden field
+    if (Date.now() - shownAt.current < 3000) return;
+    if (recentSends().length >= SENDS_PER_HOUR) {
+      setStatus("limited");
+      return;
+    }
+    const name = clean(data.get("name"), NAME_MAX);
+    // Keep the message's own line breaks; just cap its length.
+    const message = String(data.get("message") ?? "").trim().slice(0, MESSAGE_MAX);
     const subject = `Portfolio: ${topic} from ${name}`;
     // If the relay fails, offer the same message pre-filled in their own email app.
     setMailto(
@@ -45,7 +80,7 @@ export function ContactForm() {
     const controller = new AbortController();
     const giveUp = setTimeout(() => controller.abort(), USE_WEB3FORMS ? 30000 : 90000);
     try {
-      const email = String(data.get("email") ?? "");
+      const email = clean(data.get("email"), EMAIL_MAX);
       // Sent as a plain form post (not JSON) so the browser skips the extra
       // CORS preflight round trip.
       const fields: Record<string, string> = USE_WEB3FORMS
@@ -57,6 +92,7 @@ export function ContactForm() {
             email,
             topic,
             message,
+            botcheck: "",
           }
         : { name, email, topic, message, _subject: subject, _template: "table", _captcha: "false" };
       const res = await fetch(ENDPOINT, {
@@ -73,6 +109,11 @@ export function ContactForm() {
         return;
       }
       if (!res.ok || String(json.success) === "false") throw new Error("send failed");
+      try {
+        window.localStorage.setItem(SENT_LOG, JSON.stringify([...recentSends(), Date.now()]));
+      } catch {
+        // storage unavailable (private mode): skip the counter
+      }
       form.reset();
       setWalking(true);
       setStatus("sent");
@@ -143,19 +184,34 @@ export function ContactForm() {
       <div className="grid gap-5 sm:grid-cols-2">
         <label className="block">
           <span className="eyebrow text-ink-faint">Name</span>
-          <input name="name" required autoComplete="name" className={field} placeholder="Your name" />
+          <input name="name" required maxLength={NAME_MAX} autoComplete="name" className={field} placeholder="Your name" />
         </label>
         <label className="block">
           <span className="eyebrow text-ink-faint">Email</span>
-          <input name="email" type="email" required autoComplete="email" className={field} placeholder="you@example.com" />
+          <input
+            name="email"
+            type="email"
+            required
+            maxLength={EMAIL_MAX}
+            autoComplete="email"
+            className={field}
+            placeholder="you@example.com"
+          />
         </label>
       </div>
       <label className="block">
         <span className="eyebrow text-ink-faint">Message</span>
-        <textarea name="message" required rows={5} className={`${field} resize-y`} placeholder="Say hello…" />
+        <textarea
+          name="message"
+          required
+          maxLength={MESSAGE_MAX}
+          rows={5}
+          className={`${field} resize-y`}
+          placeholder="Say hello…"
+        />
       </label>
       {/* honeypot: hidden from people, irresistible to bots */}
-      <input type="text" name="_honey" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
+      <input type="checkbox" name="botcheck" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
 
       <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
         <button
@@ -183,6 +239,15 @@ export function ContactForm() {
               send it from your email app
             </a>{" "}
             for now.
+          </span>
+        )}
+        {status === "limited" && (
+          <span className="text-rose">
+            That&rsquo;s a few messages in a short while. Give it a bit, or{" "}
+            <a href={`mailto:${profile.email}`} className="font-medium underline underline-offset-4">
+              email me directly
+            </a>
+            .
           </span>
         )}
         {status === "error" && (
