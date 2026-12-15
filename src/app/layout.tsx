@@ -20,7 +20,7 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://lavanyathakre.com"),
+  metadataBase: new URL("https://lavanyathakre-com.vercel.app"),
   title: {
     default: "Lavanya Thakre · Health Data Analyst",
     template: "%s · Lavanya Thakre",
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
     title: "Lavanya Thakre · Health Data Analyst",
     description:
       "Biotech roots, a Master of Data Science from Monash, and dashboards people can trust.",
-    url: "https://lavanyathakre.com",
+    url: "https://lavanyathakre-com.vercel.app",
     siteName: "Lavanya Thakre",
     locale: "en_AU",
     type: "website",

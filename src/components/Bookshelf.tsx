@@ -1,5 +1,10 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+
 // Hero illustration: a shelf of books whose spines read like a bar chart,
-// with a black cat asleep across the two tallest. Pure SVG, no JS.
+// with a black cat asleep across the two tallest. It wakes when the pointer
+// comes near (or on tap), follows the pointer with its eyes, then dozes off.
 
 const INK = "#221b26";
 const PAPER = "#f5efe4";
@@ -21,13 +26,49 @@ const books: Book[] = [
 // The dashed "trend line" through the tops of the spines.
 const trend = books.map((b) => [b.x + b.w / 2, SHELF_Y - b.h - 8]);
 
+const EYE_L = { x: 217, y: 81 };
+const EYE_R = { x: 235, y: 81 };
+
 export function Bookshelf() {
+  const svgRef = useRef<SVGSVGElement>(null);
+  const sleepTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const [awake, setAwake] = useState(false);
+  const [look, setLook] = useState({ x: 0, y: 0 });
+
+  const wake = (ms: number) => {
+    setAwake(true);
+    clearTimeout(sleepTimer.current);
+    sleepTimer.current = setTimeout(() => setAwake(false), ms);
+  };
+
+  useEffect(() => {
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse" || !svgRef.current) return;
+      const r = svgRef.current.getBoundingClientRect();
+      const scale = r.width / 520;
+      const cx = r.left + 226 * scale;
+      const cy = r.top + (81 + 24) * scale;
+      const dx = e.clientX - cx;
+      const dy = e.clientY - cy;
+      const dist = Math.hypot(dx, dy);
+      if (dist > 480) return;
+      setLook({ x: (dx / (dist || 1)) * 1.8, y: (dy / (dist || 1)) * 1.4 });
+      wake(2500);
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      clearTimeout(sleepTimer.current);
+    };
+  }, []);
+
   return (
-    <figure className="shelf relative mx-auto w-full max-w-[520px]">
+    <figure className={`shelf relative mx-auto w-full max-w-[520px] ${awake ? "is-awake" : ""}`} onClick={() => wake(3500)}>
       <svg
+        ref={svgRef}
         viewBox="0 -24 520 444"
         role="img"
-        aria-label="Illustration: a black cat asleep on a shelf of books whose spines rise and fall like a bar chart."
+        aria-label="Illustration: a black cat napping on a shelf of books whose spines rise and fall like a bar chart."
         className="h-auto w-full"
       >
         {/* chart gridlines */}
@@ -101,17 +142,37 @@ export function Bookshelf() {
           />
           <ellipse cx="276" cy="86" rx="56" ry="24" fill={INK} />
           <circle cx="226" cy="80" r="23" fill={INK} />
-          <polygon points="207,68 210,42 228,60" fill={INK} />
-          <polygon points="226,59 243,42 246,67" fill={INK} />
-          <polygon points="211,63 212,50 221,59" fill="#f1d9dc" />
-          <polygon points="232,58 241,49 242,62" fill="#f1d9dc" />
-          <path d="M212 82 q5 4 10 0" fill="none" stroke={PAPER} strokeWidth="2" strokeLinecap="round" />
-          <path d="M230 82 q5 4 10 0" fill="none" stroke={PAPER} strokeWidth="2" strokeLinecap="round" />
+          <g className="cat-ear">
+            <polygon points="207,68 210,42 228,60" fill={INK} />
+            <polygon points="211,63 212,50 221,59" fill="#f1d9dc" />
+          </g>
+          <g className="cat-ear">
+            <polygon points="226,59 243,42 246,67" fill={INK} />
+            <polygon points="232,58 241,49 242,62" fill="#f1d9dc" />
+          </g>
+          <g className="cat-eyes" style={{ opacity: awake ? 0 : 1 }}>
+            <path d="M212 82 q5 4 10 0" fill="none" stroke={PAPER} strokeWidth="2" strokeLinecap="round" />
+            <path d="M230 82 q5 4 10 0" fill="none" stroke={PAPER} strokeWidth="2" strokeLinecap="round" />
+          </g>
+          <g className="cat-eyes" style={{ opacity: awake ? 1 : 0 }}>
+            {[EYE_L, EYE_R].map((e) => (
+              <g key={e.x}>
+                <ellipse cx={e.x} cy={e.y} rx="5" ry="5.6" fill="#d9a441" />
+                <ellipse cx={e.x + look.x} cy={e.y + look.y} rx="1.7" ry="4.2" fill={INK} />
+              </g>
+            ))}
+          </g>
           <polygon points="223,89 229,89 226,92" fill="#b0435a" />
           <ellipse cx="236" cy="105" rx="13" ry="5" fill={INK} />
           <ellipse cx="260" cy="107" rx="12" ry="4" fill={INK} />
         </g>
-        <g fill="#5b5160" fontFamily="var(--font-instrument), Georgia, serif" fontStyle="italic">
+        <g
+          className="cat-zzz"
+          style={{ opacity: awake ? 0 : 1 }}
+          fill="#5b5160"
+          fontFamily="var(--font-instrument), Georgia, serif"
+          fontStyle="italic"
+        >
           <text className="cat-z" x="194" y="46" fontSize="16">z</text>
           <text className="cat-z" x="180" y="26" fontSize="21">z</text>
           <text className="cat-z" x="164" y="2" fontSize="27">z</text>

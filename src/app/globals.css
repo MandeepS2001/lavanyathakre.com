@@ -119,6 +119,71 @@ body {
   .cat-z:nth-of-type(3) { animation-delay: 1s; }
 }
 
+/* Story panel: scenes crossfade; the cat walks between them. With reduced
+   motion the scenes still swap, but the cat jumps instead of walking. */
+.scene-layer {
+  transition: opacity 0.6s ease;
+}
+.walk-leg {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+}
+@keyframes leg-swing {
+  from { rotate: -22deg; }
+  to { rotate: 22deg; }
+}
+@keyframes body-bob {
+  50% { translate: 0 -2px; }
+}
+@keyframes paw-in {
+  from { opacity: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cat-travel {
+    transition: transform 1.4s cubic-bezier(0.45, 0, 0.25, 1);
+  }
+  .is-walking .walk-leg-a {
+    animation: leg-swing 0.18s ease-in-out infinite alternate;
+  }
+  .is-walking .walk-leg-b {
+    animation: leg-swing 0.18s ease-in-out infinite alternate-reverse;
+  }
+  .is-walking .walk-body {
+    animation: body-bob 0.36s ease-in-out infinite;
+  }
+  .paw-step {
+    animation: paw-in 0.25s ease-out both;
+  }
+}
+
+.nook-tail {
+  transform-box: view-box;
+  transform-origin: 362px 222px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nook:hover .nook-tail {
+    animation: swish 1.4s ease-in-out 1;
+  }
+}
+
+/* Hero cat: eyes and ears react when it wakes up. */
+.cat-eyes,
+.cat-zzz {
+  transition: opacity 0.3s ease;
+}
+@keyframes ear-twitch {
+  40% { rotate: -14deg; }
+}
+.cat-ear {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .is-awake .cat-ear {
+    animation: ear-twitch 0.4s ease-in-out 1;
+  }
+}
+
 @media print {
   .no-print {
     display: none !important;

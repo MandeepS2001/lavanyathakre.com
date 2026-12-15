@@ -3,6 +3,9 @@ import { Bookshelf } from "@/components/Bookshelf";
 import { Footer } from "@/components/Footer";
 import { PeekCat } from "@/components/PeekCat";
 import { ProjectArt } from "@/components/ProjectArt";
+import { ReadingNook } from "@/components/ReadingNook";
+import { StoryPanel, StoryScene } from "@/components/StoryScene";
+import { Paw } from "@/components/WalkingCat";
 import { Dot, Nav, SectionHeader } from "@/components/ui";
 import {
   certifications,
@@ -100,58 +103,72 @@ function Story() {
           }
           aside="A biotechnologist who found out the most interesting part of the experiment was the data."
         />
-        <ol className="relative space-y-20 border-l border-dashed border-ink/20 pl-8 md:pl-14">
-          {chapters.map((c) => (
-            <li key={c.id} id={c.id} className="reveal relative scroll-mt-28">
-              <span
-                aria-hidden
-                className="absolute top-2 -left-[2.4rem] size-3.5 rounded-full border-2 border-rose bg-paper md:-left-[3.9rem]"
-              />
-              <p className="eyebrow text-ink-faint">
-                Chapter {c.number} · {c.coords}
+        <div className="grid gap-12 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
+          <ol className="relative border-l border-dashed border-ink/20 pl-8 md:pl-12">
+            {chapters.map((c, i) => (
+              <li key={c.id} id={c.id} className="reveal relative scroll-mt-28 pb-20 lg:min-h-[78vh] lg:pb-0">
+                <RailPaw />
+                <p className="eyebrow text-ink-faint">
+                  Chapter {c.number} · {c.coords}
+                </p>
+                <h3 className="mt-3 font-serif text-6xl tracking-tight md:text-7xl">{c.place}</h3>
+                <p className="mt-1 font-serif text-2xl text-rose italic">{c.kicker}</p>
+                <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink-soft">{c.body}</p>
+                <div className="mt-8 overflow-hidden rounded-2xl border border-line lg:hidden">
+                  <StoryScene active={i} animated={false} />
+                </div>
+                <ul className="mt-8 grid gap-4 sm:grid-cols-2">
+                  {c.stops.map((s) => (
+                    <li key={s.title} className="rounded-2xl border border-line bg-card p-5">
+                      <p className="eyebrow flex items-center gap-2 text-rose">
+                        <Dot className={s.kind === "Work" ? "bg-sage" : s.kind === "Award" ? "bg-mustard" : "bg-rose"} />
+                        {s.kind}
+                      </p>
+                      <p className="mt-3 font-serif text-2xl leading-tight">{s.title}</p>
+                      <p className="mt-2 text-sm text-ink-soft">{s.meta}</p>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+            <li id="chapter-next" className="reveal relative lg:min-h-[60vh]">
+              <RailPaw faint />
+              <p className="eyebrow text-ink-faint">Next chapter · not yet written</p>
+              <h3 className="mt-3 max-w-2xl font-serif text-5xl tracking-tight md:text-6xl">
+                Wherever good data makes <em className="text-rose">care</em> better.
+              </h3>
+              <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink-soft">
+                Health systems run on data that has to be right. That&rsquo;s the work I want to keep doing: clinical
+                systems, BI and health research teams, here in Melbourne.
               </p>
-              <h3 className="mt-3 font-serif text-6xl tracking-tight md:text-7xl">{c.place}</h3>
-              <p className="mt-1 font-serif text-2xl text-rose italic">{c.kicker}</p>
-              <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink-soft">{c.body}</p>
-              <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {c.stops.map((s) => (
-                  <li key={s.title} className="rounded-2xl border border-line bg-card p-5">
-                    <p className="eyebrow flex items-center gap-2 text-rose">
-                      <Dot className={s.kind === "Work" ? "bg-sage" : s.kind === "Award" ? "bg-mustard" : "bg-rose"} />
-                      {s.kind}
-                    </p>
-                    <p className="mt-3 font-serif text-2xl leading-tight">{s.title}</p>
-                    <p className="mt-2 text-sm text-ink-soft">{s.meta}</p>
-                  </li>
-                ))}
-              </ul>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <a href="#contact" className="rounded-full bg-ink px-5 py-3 text-sm text-paper hover:bg-rose">
+                  Say hello →
+                </a>
+                <Link href="/resume" className="rounded-full border border-ink/25 px-5 py-3 text-sm hover:border-rose hover:text-rose">
+                  Read the résumé
+                </Link>
+              </div>
             </li>
-          ))}
-          <li className="reveal relative">
-            <span
-              aria-hidden
-              className="absolute top-2 -left-[2.4rem] size-3.5 rounded-full border-2 border-dashed border-ink/40 bg-paper md:-left-[3.9rem]"
-            />
-            <p className="eyebrow text-ink-faint">Next chapter · not yet written</p>
-            <h3 className="mt-3 max-w-2xl font-serif text-5xl tracking-tight md:text-6xl">
-              Wherever good data makes <em className="text-rose">care</em> better.
-            </h3>
-            <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink-soft">
-              Health systems run on data that has to be right. That&rsquo;s the work I want to keep doing: clinical
-              systems, BI and health research teams, here in Melbourne.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <a href="#contact" className="rounded-full bg-ink px-5 py-3 text-sm text-paper hover:bg-rose">
-                Say hello →
-              </a>
-              <Link href="/resume" className="rounded-full border border-ink/25 px-5 py-3 text-sm hover:border-rose hover:text-rose">
-                Read the résumé
-              </Link>
-            </div>
-          </li>
-        </ol>
+          </ol>
+          <aside aria-label="Story illustration" className="hidden lg:block">
+            <StoryPanel ids={[...chapters.map((c) => c.id), "chapter-next"]} />
+          </aside>
+        </div>
       </div>
     </section>
+  );
+}
+
+function RailPaw({ faint = false }: { faint?: boolean }) {
+  return (
+    <svg
+      aria-hidden
+      viewBox="-8 -8 16 16"
+      className={`absolute top-1 -left-[2.55rem] size-5 rounded-full bg-paper md:-left-[3.55rem] ${faint ? "fill-ink/30" : "fill-rose"}`}
+    >
+      <Paw x={0} y={0} />
+    </svg>
   );
 }
 
@@ -331,12 +348,12 @@ function OffTheClock() {
           }
           aside="Dashboards refreshed? Good. Then it's a blanket, a book, and ideally a cat."
         />
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className="grid gap-6 lg:grid-cols-[1.25fr_1fr]">
+          <figure className="reveal flex flex-col justify-end overflow-hidden rounded-2xl border border-line bg-[#fbf7f0] lg:row-span-2">
+            <ReadingNook />
+          </figure>
           <article className="reveal rounded-2xl border border-line bg-card p-8">
-            <p className="text-4xl" aria-hidden>
-              📚
-            </p>
-            <h3 className="mt-4 font-serif text-3xl">Always mid-chapter</h3>
+            <h3 className="font-serif text-3xl">Always mid-chapter</h3>
             <p className="mt-3 leading-relaxed text-ink-soft">
               There&rsquo;s always a book on the go: on the tram, before bed, &ldquo;just one more chapter&rdquo; at
               1&nbsp;a.m. Good stories and good analysis have a lot in common: you follow the evidence, and the best
@@ -356,13 +373,10 @@ function OffTheClock() {
             )}
           </article>
           <article className="reveal rounded-2xl border border-line bg-card p-8">
-            <p className="text-4xl" aria-hidden>
-              🐈‍⬛
-            </p>
-            <h3 className="mt-4 font-serif text-3xl">Certified cat person</h3>
+            <h3 className="font-serif text-3xl">Certified cat person</h3>
             <p className="mt-3 leading-relaxed text-ink-soft">
               Will stop mid-sentence for any cat, anywhere. Firm belief: every office needs one, if only for quality
-              assurance. (Psst: there&rsquo;s one hiding on this page. Keep scrolling and give it a click.)
+              assurance. (Psst: the cats on this page are awake if you are. Try waving at the one on the bookshelf.)
             </p>
           </article>
         </div>

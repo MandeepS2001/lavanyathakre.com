@@ -15,8 +15,9 @@ both update.
 
 ## Pages
 
-- `/`: hero (bookshelf-chart with a sleeping cat), story chapters, work, projects, toolkit,
-  off the clock, contact.
+- `/`: hero (bookshelf-chart with a cat that wakes and watches the cursor), story chapters
+  with a sticky storybook scene the cat walks through as you scroll, work, projects,
+  toolkit, a reading-nook "off the clock" section, contact.
 - `/resume`: a clean résumé built from the same content, with a **Save as PDF** button
   (print styles hide the site chrome).
 
@@ -29,5 +30,7 @@ npm run dev
 
 ## Deploy
 
-It's a fully static Next.js site, so importing the repo into Vercel works with no settings.
-Point the `lavanyathakre.com` domain at the project afterwards.
+Deployed on Vercel (project `lavanyathakre-com`); every push to `main` goes live at
+https://lavanyathakre-com.vercel.app. The `lavanyathakre.com` domain is already attached
+to the project; once it's registered, point its DNS at Vercel and switch `metadataBase`
+in `src/app/layout.tsx` back to it.
