@@ -39,7 +39,7 @@ export function ContactForm() {
     setSlow(false);
     const slowTimer = setTimeout(() => setSlow(true), 5000);
     const controller = new AbortController();
-    const giveUp = setTimeout(() => controller.abort(), 45000);
+    const giveUp = setTimeout(() => controller.abort(), 90000);
     try {
       // Sent as a plain form post (not JSON) so the browser skips the extra
       // CORS preflight round trip, which FormSubmit can be very slow to answer.
