@@ -24,11 +24,15 @@ both update.
 
 ## Contact form
 
-The form on the home page posts to [FormSubmit](https://formsubmit.co), which emails each
-message to `lavanyathakre0218@gmail.com` (the `email` in `src/content/site.ts`). No backend or
-API key needed. **The very first message triggers a one-time "activate your form" email to
-that inbox: click the link in it, and every message after that is delivered.** A hidden
-honeypot field keeps most bots out.
+The form on `/contact` posts to [Web3Forms](https://web3forms.com), which emails each message to
+`lavanyathakre0218@gmail.com`. No backend needed.
+
+1. Go to web3forms.com, enter `lavanyathakre0218@gmail.com` and get the access key they email.
+2. Paste it into `contactFormKey` in `src/content/site.ts`. The key is meant to be public.
+
+Until a key is set, the form falls back to [FormSubmit](https://formsubmit.co), which only
+delivers after its one-time "Activate Form" email is clicked. A hidden honeypot field keeps most
+bots out either way.
 
 ## Run locally
 
