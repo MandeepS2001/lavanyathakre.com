@@ -47,7 +47,9 @@ export function Bookshelf() {
   const heartId = useRef(0);
 
   useEffect(() => {
-    const saved = Number(window.localStorage.getItem("cat-pets") ?? 0);
+    const raw = Number(window.localStorage.getItem("cat-pets") ?? 0);
+    // Only trust a sane whole number from storage.
+    const saved = Number.isSafeInteger(raw) && raw > 0 ? Math.min(raw, 999_999) : 0;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- read once from storage after mount
     if (saved > 0) setPets(saved);
   }, []);

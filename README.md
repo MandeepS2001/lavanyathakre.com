@@ -34,6 +34,22 @@ Until a key is set, the form falls back to [FormSubmit](https://formsubmit.co), 
 delivers after its one-time "Activate Form" email is clicked. A hidden honeypot field keeps most
 bots out either way.
 
+## Security
+
+- **Headers** (`next.config.ts`): a Content Security Policy that only allows the site's own
+  scripts, styles, fonts and images, and only lets the contact form talk to Web3Forms; no
+  framing (clickjacking), `nosniff`, HSTS, a strict referrer policy, every unused browser
+  feature (camera, mic, location…) switched off, and cross-origin isolation headers.
+  Script chunks carry Subresource Integrity hashes. Inline scripts are allowed because the
+  pages are static and Next.js inlines its page data; the site renders nothing a visitor
+  types, so there is nowhere to inject one.
+- **Contact form:** length limits, a hidden honeypot, submissions in the first 3 seconds
+  ignored (bots), at most 3 sends per browser per hour, control characters stripped.
+- **No secrets** in the repo. The Web3Forms key is public by design; her phone number is
+  deliberately not on the site.
+- **Dependabot** (`.github/dependabot.yml`) checks npm packages weekly.
+- `/.well-known/security.txt` says where to report a problem.
+
 ## Run locally
 
 ```bash
